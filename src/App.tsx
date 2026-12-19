@@ -5,23 +5,16 @@ import type { PhotoPosition } from "./components/PhotoFrames";
 import { frameTemplates, getFrameSrc } from "./templates/frameCatalog";
 import type { FrameTemplate } from "./templates/frameCatalog";
 
-type Photo = { id: string; src: string; name: string; cropX: number; cropY: number };
+type Photo = { id: string; src: string; cropX: number; cropY: number };
 const templates = frameTemplates;
 type Route = "/" | "/booth" | "/frame";
 const currentRoute = (): Route => {
   const path = window.location.pathname.replace(/\/$/, "") || "/";
   return path === "/booth" || path === "/frame" ? path : "/";
 };
-const filters = [
-  { name: "Original", css: "none" },
-  { name: "Vintage", css: "sepia(.34) saturate(.78)" },
-  { name: "Grayscale", css: "grayscale(1)" },
-  { name: "Warm", css: "sepia(.2) saturate(1.25)" },
-  { name: "Soft", css: "saturate(.78) brightness(1.07)" },
-];
-
 function App() {
   const [route, setRoute] = useState<Route>(currentRoute);
+  const routeRef = useRef<Route>(currentRoute());
   const [curtains, setCurtains] = useState<"closed" | "opening" | null>(null);
   const [mode, setMode] = useState<"camera" | "upload">("camera");
   const [shotCount, setShotCount] = useState(3);
@@ -29,8 +22,6 @@ function App() {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [template, setTemplate] = useState<FrameTemplate>(templates[0]);
   const [printFrameIndex, setPrintFrameIndex] = useState(0);
-  const caption = "";
-  const filter = 0;
   const [cameraError, setCameraError] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
@@ -67,8 +58,9 @@ function App() {
     setTemplate(next);
   };
 
-  const navigate = (next: Route) => {
+  const commitNavigation = useCallback((next: Route) => {
     if (window.location.pathname !== next) window.history.pushState({}, "", next);
+    routeRef.current = next;
     setRoute(next);
     if (next !== "/booth") {
       streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -76,12 +68,36 @@ function App() {
       setStreaming(false);
     }
     window.scrollTo({ top: 0, behavior: "auto" });
-  };
+  }, []);
+
+  const navigate = useCallback((next: Route) => {
+    if (
+      next !== "/booth" ||
+      routeRef.current === "/booth" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      commitNavigation(next);
+      return;
+    }
+
+    setCurtains("closed");
+    window.requestAnimationFrame(() => setCurtains("opening"));
+    window.setTimeout(() => {
+      commitNavigation("/booth");
+      setCurtains(null);
+    }, 920);
+  }, [commitNavigation]);
 
   useEffect(() => {
     const syncRoute = () => {
-      setRoute(currentRoute());
-      if (currentRoute() !== "/booth") {
+      const next = currentRoute();
+      if (next === "/booth" && routeRef.current !== "/booth") {
+        navigate("/booth");
+        return;
+      }
+      routeRef.current = next;
+      setRoute(next);
+      if (next !== "/booth") {
         streamRef.current?.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
         setStreaming(false);
@@ -89,22 +105,9 @@ function App() {
     };
     window.addEventListener("popstate", syncRoute);
     return () => window.removeEventListener("popstate", syncRoute);
-  }, []);
+  }, [navigate]);
 
-  const enterBooth = () => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      navigate("/booth");
-      window.scrollTo({ top: 0, behavior: "auto" });
-      return;
-    }
-    setCurtains("closed");
-    window.requestAnimationFrame(() => setCurtains("opening"));
-    window.setTimeout(() => {
-      navigate("/booth");
-      setCurtains(null);
-      window.scrollTo({ top: 0, behavior: "auto" });
-    }, 920);
-  };
+  const enterBooth = () => navigate("/booth");
 
   useEffect(
     () => () => streamRef.current?.getTracks().forEach((track) => track.stop()),
@@ -127,7 +130,6 @@ function App() {
       .map((file) => ({
         id: crypto.randomUUID(),
         src: URL.createObjectURL(file),
-        name: file.name,
         cropX: 50,
         cropY: 50,
       }));
@@ -186,7 +188,6 @@ function App() {
     const photo: Photo = {
       id: crypto.randomUUID(),
       src: canvas.toDataURL("image/jpeg", 0.94),
-      name: "Camera photo",
       cropX: 50,
       cropY: 50,
     };
@@ -291,7 +292,6 @@ function App() {
       ctx.beginPath();
       ctx.rect(rect.x, rect.y, rect.width, rect.height);
       ctx.clip();
-      ctx.filter = filters[filter]?.css ?? "none";
       ctx.drawImage(
         image,
         rect.x + (rect.width - drawWidth) * (position.cropX / 100),
@@ -305,29 +305,7 @@ function App() {
     const frameImage = await loadImage(getFrameSrc(template));
     ctx.drawImage(frameImage, 0, 0, bounds.width, bounds.height);
 
-    const drawLabel = (selector: string, text: string) => {
-      const element = frameElement.querySelector<HTMLElement>(selector);
-      if (!element || !text.trim()) return;
-      const rect = localRect(element);
-      const style = getComputedStyle(element);
-      ctx.save();
-      if (style.backgroundColor !== "transparent" && style.backgroundColor !== "rgba(0, 0, 0, 0)") {
-        const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, rect.height / 2, rect.width / 2);
-        ctx.beginPath();
-        ctx.roundRect(rect.x, rect.y, rect.width, rect.height, radius);
-        ctx.fillStyle = style.backgroundColor;
-        ctx.fill();
-      }
-      ctx.fillStyle = style.color;
-      ctx.font = style.font;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.letterSpacing = style.letterSpacing;
-      ctx.fillText(text, rect.x + rect.width / 2, rect.y + rect.height / 2, rect.width - 8);
-      ctx.restore();
-    };
-    drawLabel(".asset-frame-caption", caption);
-  }, [template, photos, filter, caption]);
+  }, [template, photos]);
 
   const download = () => {
     void (async () => {
@@ -386,11 +364,6 @@ function App() {
           ))}
         </div>
       )}
-      <div className="announcement-bar">
-        <span>✦</span> A little joy in every frame <span>✿</span>
-        <b>HOLIDAY PHOTO CLUB · EST. 2026</b>
-        <span>✦</span> Made for your favorite people <span>✿</span>
-      </div>
       <header className="topbar">
         <a
           className="brand"
@@ -402,7 +375,7 @@ function App() {
         >
           <span className="brand-icon">✿</span>
           <span>
-            Little <em>Photo Mania</em>
+            The <em>Giggle Booth</em>
           </span>
         </a>
         <nav className="home-nav-links" aria-label="Home page sections">
@@ -426,14 +399,6 @@ function App() {
           </button>
         </div>
       </header>
-      <div className="ticker-band" aria-label="Studio details">
-        <div className="ticker-track">
-          {Array.from({ length: 3 }, (_, i) => (
-            <span key={i}>BRIGHT COLORS <b>✦</b> SMALL DETAILS <b>✿</b> BIG HOLIDAY FEELINGS <b>★</b> MAKE A LITTLE KEEPSAKE <b>✧</b></span>
-          ))}
-        </div>
-      </div>
-
       {route === "/" ? (
         <>
           <section className="hero" id="home">
@@ -455,7 +420,7 @@ function App() {
               <div className="booth-scribble booth-scribble-one">✦</div>
               <div className="booth-scribble booth-scribble-two">♡</div>
               <button className="booth-art-button" onClick={enterBooth} aria-label="Enter the photo booth">
-                <span className="booth-art-note">Psst... your photos go here!</span>
+                <span className="booth-art-note">Enter Photo Booth</span>
                 <img src="/assets/booth/Photo%20Booth%20Pink.png" alt="A hand-drawn pink photo booth with open curtains" />
                 <span className="booth-art-sticker">✿ SNAP! ✿</span>
               </button>
@@ -481,6 +446,27 @@ function App() {
               <div className="home-step"><span>03</span><div><b>Keep the memory</b><small>Download your finished strip</small></div><i>♡</i></div>
             </div>
           </section>
+          <footer className="home-footer">
+            <div className="home-footer-note">
+              <span className="footer-flower" aria-hidden="true">✿</span>
+              <p><b>The Giggle Booth</b><small>Little moments, big giggles.</small></p>
+            </div>
+            <div className="home-socials" aria-label="Social profiles">
+              <a className="social-chip" href="https://x.com/codeXninjaDev" target="_blank" rel="noreferrer" aria-label="X profile" title="X">
+                <span className="social-x" aria-hidden="true">𝕏</span><small>X</small>
+              </a>
+              <a className="social-chip" href="https://nausheenportfolio.vercel.app/" target="_blank" rel="noreferrer" aria-label="Portfolio website" title="Portfolio">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M8 21h8M12 19v2M7 8h10M7 12h4"/></svg><small>Portfolio</small>
+              </a>
+              <a className="social-chip" href="https://www.linkedin.com/in/nausheen-faiyaz-547713300/" target="_blank" rel="noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
+                <span className="social-in" aria-hidden="true">in</span><small>LinkedIn</small>
+              </a>
+              <a className="social-chip" href="https://github.com/NausheenFaiyaz/" target="_blank" rel="noreferrer" aria-label="GitHub profile" title="GitHub">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.7c3-.3 6.1-1.5 6.1-6.7a5.2 5.2 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.6S17.5 1.2 15 3a13 13 0 0 0-6 0C6.5 1.2 5.3 1.5 5.3 1.5a4.8 4.8 0 0 0-.1 3.6 5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.1 6.4 6.1 6.7A3.4 3.4 0 0 0 9 18.1V22"/></svg><small>GitHub</small>
+              </a>
+            </div>
+            <span className="footer-credit">Made with a little doodle magic by <b>codeXninjaDev</b> <i aria-hidden="true">♡</i></span>
+          </footer>
         </>
       ) : route === "/booth" ? (
         <section className="booth-page">
@@ -601,10 +587,6 @@ function App() {
                   positions={Array.from({ length: template.slots.length }, (_, i) => ({ x: photos[i]?.cropX ?? 50, y: photos[i]?.cropY ?? 50 }))}
                   onPositionChange={changePhotoPosition}
                   onReplace={pickSlot}
-                  caption={caption}
-                  date=""
-                  showDate={false}
-                  filterCss={filters[filter].css}
                 />
               </div>
               <div className="preview-actions">
@@ -620,18 +602,3 @@ function App() {
 }
 
 export default App;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
