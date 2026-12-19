@@ -12,10 +12,6 @@ export type PhotoFrameProps = {
   positions: PhotoPosition[];
   onPositionChange: (index: number, position: PhotoPosition) => void;
   onReplace: (index: number) => void;
-  caption: string;
-  date: string;
-  showDate: boolean;
-  filterCss: string;
 };
 
 export function PhotoFrame({
@@ -24,10 +20,6 @@ export function PhotoFrame({
   positions,
   onPositionChange,
   onReplace,
-  caption,
-  date,
-  showDate,
-  filterCss,
 }: PhotoFrameProps) {
   const drag = useRef<{
     index: number;
@@ -100,7 +92,14 @@ export function PhotoFrame({
               key={`${template.id}-${index}`}
               className={`asset-photo-slot${src ? " has-photo" : ""}`}
               data-photo-index={index}
-              style={{ left: `${slot.x}%`, top: `${slot.y}%`, width: `${slot.width}%`, height: `${slot.height}%` }}
+              // Extend each photo slightly underneath the PNG border to prevent
+              // hairline transparent seams in both the preview and canvas export.
+              style={{
+                left: `calc(${slot.x}% - 0.35%)`,
+                top: `calc(${slot.y}% - 0.35%)`,
+                width: `calc(${slot.width}% + 0.7%)`,
+                height: `calc(${slot.height}% + 0.7%)`,
+              }}
               onClick={() => {
                 if (didDrag.current) {
                   didDrag.current = false;
@@ -120,7 +119,7 @@ export function PhotoFrame({
                   src={src}
                   alt={`Photo ${index + 1}`}
                   draggable={false}
-                  style={{ filter: filterCss, objectPosition: `${position.x}% ${position.y}%` }}
+                  style={{ objectPosition: `${position.x}% ${position.y}%` }}
                 />
               ) : (
                 <span>＋</span>
@@ -130,8 +129,6 @@ export function PhotoFrame({
         })}
       </div>
       <img className="asset-frame-overlay" src={getFrameSrc(template)} alt="" draggable={false} />
-      {caption.trim() && <div className="asset-frame-caption">{caption}</div>}
-      {showDate && <div className="asset-frame-date">{date}</div>}
     </div>
   );
 }
