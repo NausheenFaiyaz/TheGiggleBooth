@@ -261,7 +261,9 @@ function App() {
     if (!ctx) return;
     const cssToFrame = template.width / bounds.width;
     ctx.scale(exportScale * cssToFrame, exportScale * cssToFrame);
-    ctx.clearRect(0, 0, bounds.width, bounds.height);
+    // Give transparent parts of the frame a matching, printable paper color.
+    ctx.fillStyle = template.accent;
+    ctx.fillRect(0, 0, bounds.width, bounds.height);
 
     const loadImage = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
       const image = new Image();

@@ -81,7 +81,7 @@ export function PhotoFrame({
     <div
       id="active-photo-frame"
       className="asset-frame-preview"
-      style={{ aspectRatio: `${template.width} / ${template.height}` }}
+      style={{ aspectRatio: `${template.width} / ${template.height}`, backgroundColor: template.accent }}
     >
       <div className="asset-frame-slots">
         {template.slots.map((slot, index) => {
