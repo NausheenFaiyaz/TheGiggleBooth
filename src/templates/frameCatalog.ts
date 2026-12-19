@@ -8,8 +8,6 @@ export type FrameSlot = {
 export type FrameTemplate = {
   id: string;
   name: string;
-  note: string;
-  mark: string;
   tone: string;
   accent: string;
   file: string;
@@ -29,8 +27,6 @@ export const frameTemplates: FrameTemplate[] = [
   {
     id: "plaid",
     name: "Pastel Scrapbook",
-    note: "A little lace and gingham",
-    mark: "✿",
     tone: "#426d42",
     accent: "#f5a5b8",
     file: "Pastel Vintage Scrapbook Photo Frame.png",
@@ -41,8 +37,6 @@ export const frameTemplates: FrameTemplate[] = [
   {
     id: "dump",
     name: "Pastel Photo Dump",
-    note: "Two dreamy photo windows",
-    mark: "📸",
     tone: "#df5798",
     accent: "#9dbbd8",
     file: "Pastel Photo Dump Booth Frame2.png",
@@ -53,8 +47,6 @@ export const frameTemplates: FrameTemplate[] = [
   {
     id: "music",
     name: "Music Player",
-    note: "Your moments on repeat",
-    mark: "♫",
     tone: "#15aa57",
     accent: "#151515",
     file: "Spotify Photo Booth Music Frame.png",
@@ -65,8 +57,6 @@ export const frameTemplates: FrameTemplate[] = [
   {
     id: "store",
     name: "Merry Christmas",
-    note: "A festive three-photo keepsake",
-    mark: "🎄",
     tone: "#145c3a",
     accent: "#e7c276",
     file: "Christmas Photo Frames.png",
@@ -77,20 +67,17 @@ export const frameTemplates: FrameTemplate[] = [
   {
     id: "candy",
     name: "Sweet Photo Booth",
-    note: "Playful pink scrapbook charm",
-    mark: "🍬",
     tone: "#d94f91",
     accent: "#fff0f6",
     file: "Pastel Photo Booth.png",
     width: 443,
     height: 1024,
-    slots: [slot(20.5, 9.4, 62, 21.4), slot(20.5, 36.8, 62, 20.4), slot(20.5, 63.5, 62, 20.5)],
+    // Coordinates follow the transparent apertures in Pastel Photo Booth.png.
+    slots: [slot(21.2, 8.9, 61.6, 22.3), slot(21.2, 35.6, 61.6, 21.9), slot(21.2, 61.8, 61.6, 21.9)],
   },
   {
     id: "lace",
     name: "Pastel Lace Strip",
-    note: "Soft florals and lace",
-    mark: "❀",
     tone: "#548454",
     accent: "#f5b5c6",
     file: "Pastel Lace Photo Strip Frame.png",
@@ -101,8 +88,6 @@ export const frameTemplates: FrameTemplate[] = [
   {
     id: "newyear-photo",
     name: "New Year Postcard",
-    note: "A festive little countdown",
-    mark: "✨",
     tone: "#8e1337",
     accent: "#f4d4e0",
     file: "new year photo frame.png",
@@ -113,8 +98,6 @@ export const frameTemplates: FrameTemplate[] = [
   {
     id: "newyear",
     name: "New Year Party",
-    note: "Balloons, sparkle, and memories",
-    mark: "🎉",
     tone: "#a31527",
     accent: "#fae6b2",
     file: "new year frame.png",
@@ -125,8 +108,6 @@ export const frameTemplates: FrameTemplate[] = [
   {
     id: "festive",
     name: "Santa’s Photo Box",
-    note: "A full Christmas postcard",
-    mark: "🎅",
     tone: "#a51e24",
     accent: "#fff2dc",
     file: "Festive Christmas Photobooth Frame.png",
@@ -137,20 +118,17 @@ export const frameTemplates: FrameTemplate[] = [
   {
     id: "christmas",
     name: "Classic Christmas",
-    note: "Green, holly, and candy stripes",
-    mark: "🎁",
     tone: "#145b3b",
     accent: "#f8ead0",
     file: "Christmas Frame.png",
     width: 523,
     height: 1536,
-    slots: [slot(17.2, 21, 65.2, 21), slot(17.2, 45.8, 65.2, 22), slot(17.2, 71.6, 65.2, 19)],
+    // Coordinates follow the transparent apertures in Christmas Frame.png.
+    slots: [slot(17.7, 20.6, 64.6, 19.5), slot(17.7, 46.4, 64.6, 19.3), slot(17.7, 72, 64.6, 19.3)],
   },
   {
     id: "heart",
     name: "Heart Frame · Pink",
-    note: "Four little love notes",
-    mark: "♡",
     tone: "#d65091",
     accent: "#fff0f7",
     file: "heart-frame.png",
@@ -161,8 +139,6 @@ export const frameTemplates: FrameTemplate[] = [
   {
     id: "heart2",
     name: "Heart Frame · Cherry",
-    note: "Four sweet snapshots",
-    mark: "♥",
     tone: "#c83f69",
     accent: "#fae2df",
     file: "heart-frame-2.png",
@@ -173,8 +149,6 @@ export const frameTemplates: FrameTemplate[] = [
   {
     id: "heart3",
     name: "Heart Frame · Blush",
-    note: "A soft four-photo strip",
-    mark: "💗",
     tone: "#cb648b",
     accent: "#f8e5e8",
     file: "heart-frame-3.png",
@@ -185,8 +159,6 @@ export const frameTemplates: FrameTemplate[] = [
   {
     id: "heart4",
     name: "Heart Frame · Rose",
-    note: "Four-frame keepsake",
-    mark: "🌸",
     tone: "#bd4779",
     accent: "#f8e9ef",
     file: "heart-frame-4.png",
