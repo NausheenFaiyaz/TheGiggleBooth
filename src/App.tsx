@@ -6,6 +6,14 @@ import { frameTemplates, getFrameSrc } from "./templates/frameCatalog";
 import type { FrameTemplate } from "./templates/frameCatalog";
 
 type Photo = { id: string; src: string; cropX: number; cropY: number };
+const photoFilters = {
+  Original: "none",
+  Vintage: "sepia(0.45) contrast(0.92) saturate(0.82)",
+  Grayscale: "grayscale(1)",
+  Warm: "sepia(0.2) saturate(1.25) brightness(1.04)",
+  Soft: "brightness(1.08) contrast(0.88) saturate(0.9)",
+} as const;
+type PhotoFilter = keyof typeof photoFilters;
 const templates = frameTemplates;
 type Route = "/" | "/booth" | "/frame";
 const currentRoute = (): Route => {
@@ -27,6 +35,7 @@ function App() {
   const [mode, setMode] = useState<"camera" | "upload">("camera");
   const [shotCount, setShotCount] = useState(3);
   const [mirrorCamera, setMirrorCamera] = useState(true);
+  const [photoFilter, setPhotoFilter] = useState<PhotoFilter>("Original");
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [replacementIndex, setReplacementIndex] = useState<number | null>(null);
   const [template, setTemplate] = useState<FrameTemplate>(templates[0]);
@@ -324,6 +333,7 @@ function App() {
       ctx.beginPath();
       ctx.rect(rect.x, rect.y, rect.width, rect.height);
       ctx.clip();
+      ctx.filter = photoFilters[photoFilter];
       ctx.drawImage(
         image,
         rect.x + (rect.width - drawWidth) * (position.cropX / 100),
@@ -337,7 +347,7 @@ function App() {
     const frameImage = await loadImage(getFrameSrc(template));
     ctx.drawImage(frameImage, 0, 0, bounds.width, bounds.height);
 
-  }, [template, photos]);
+  }, [template, photos, photoFilter]);
 
   const download = () => {
     void (async () => {
@@ -507,7 +517,7 @@ function App() {
             <div className="booth-camera-shell">
               <div className={`booth-camera-screen ${mode === "upload" ? "upload-screen" : ""}`}>
                 {mode === "camera" ? (
-                  streaming ? <video ref={videoRef} autoPlay playsInline muted style={{ transform: mirrorCamera ? "scaleX(-1)" : "none" }} /> :
+                  streaming ? <video ref={videoRef} autoPlay playsInline muted style={{ transform: mirrorCamera ? "scaleX(-1)" : "none", filter: photoFilters[photoFilter] }} /> :
                     <button className="camera-enable" onClick={startCamera} aria-label="Enable camera">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
                     </button>
@@ -536,6 +546,17 @@ function App() {
                     }} aria-label={`${count} photos`}>{count}</button>
                   ))}
                 </div>
+              </div>
+              <div className="booth-filter-picker" role="group" aria-label="Photo filter">
+                {(Object.keys(photoFilters) as PhotoFilter[]).map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    className={photoFilter === name ? "selected" : ""}
+                    aria-pressed={photoFilter === name}
+                    onClick={() => setPhotoFilter(name)}
+                  >{name}</button>
+                ))}
               </div>
               <div className="booth-controls">
                 <button className="booth-icon-button gallery-button" aria-label="Choose photos from your device" onClick={() => {
@@ -569,7 +590,7 @@ function App() {
                 const photo = photos[index];
                 return (
                   <div key={photo?.id ?? `empty-${index}`} className={`booth-shot-slot ${photo ? "filled" : "empty"} ${photo?.id === arrivingPhoto ? "arriving" : ""}`}>
-                    {photo ? <><img src={photo.src} alt={`Photo ${index + 1}`} /><button aria-label={`Remove photo ${index + 1}`} onClick={() => removePhoto(index)}>×</button></> : <span>{index + 1}</span>}
+                  {photo ? <><img src={photo.src} alt={`Photo ${index + 1}`} style={{ filter: photoFilters[photoFilter] }} /><button aria-label={`Remove photo ${index + 1}`} onClick={() => removePhoto(index)}>×</button></> : <span>{index + 1}</span>}
                   </div>
                 );
               })}
@@ -617,6 +638,7 @@ function App() {
                   template={template}
                   photos={Array.from({ length: template.slots.length }, (_, i) => photos[i]?.src ?? "")}
                   positions={Array.from({ length: template.slots.length }, (_, i) => ({ x: photos[i]?.cropX ?? 50, y: photos[i]?.cropY ?? 50 }))}
+                  filterCss={photoFilters[photoFilter]}
                   onPositionChange={changePhotoPosition}
                   onReplace={pickSlot}
                 />

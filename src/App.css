@@ -1610,6 +1610,38 @@ body {
   justify-content: center;
   gap: 23px;
 }
+.booth-filter-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1.5px solid #46564b;
+  border-radius: 18px 13px 19px 14px;
+  background: #fff9e9;
+  box-shadow: 2px 3px 0 #65765a;
+}
+.booth-filter-picker button {
+  min-height: 31px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px 9px 13px 10px;
+  background: transparent;
+  color: #405143;
+  font: 600 12px "DM Sans", sans-serif;
+  transition: transform 0.16s, background-color 0.16s;
+}
+.booth-filter-picker button:hover {
+  transform: translateY(-1px) rotate(-1deg);
+  background: #f6d7e4;
+}
+.booth-filter-picker button.selected {
+  border-color: #46564b;
+  background: #f3a3c5;
+  box-shadow: 1px 2px 0 #65765a;
+}
 .booth-icon-button,
 .booth-shutter {
   display: grid;
@@ -1835,6 +1867,15 @@ body {
   }
   .booth-controls {
     gap: 25px;
+  }
+  .booth-filter-picker {
+    gap: 4px;
+    padding: 4px 5px;
+  }
+  .booth-filter-picker button {
+    min-height: 29px;
+    padding: 3px 7px;
+    font-size: 11px;
   }
   .booth-icon-button {
     width: 53px;

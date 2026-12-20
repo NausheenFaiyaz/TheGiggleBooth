@@ -10,6 +10,7 @@ export type PhotoFrameProps = {
   template: FrameTemplate;
   photos: string[];
   positions: PhotoPosition[];
+  filterCss: string;
   onPositionChange: (index: number, position: PhotoPosition) => void;
   onReplace: (index: number) => void;
 };
@@ -18,6 +19,7 @@ export function PhotoFrame({
   template,
   photos,
   positions,
+  filterCss,
   onPositionChange,
   onReplace,
 }: PhotoFrameProps) {
@@ -119,7 +121,7 @@ export function PhotoFrame({
                   src={src}
                   alt={`Photo ${index + 1}`}
                   draggable={false}
-                  style={{ objectPosition: `${position.x}% ${position.y}%` }}
+                  style={{ objectPosition: `${position.x}% ${position.y}%`, filter: filterCss }}
                 />
               ) : (
                 <span>＋</span>
