@@ -4086,3 +4086,59 @@ body {
     font-size: 13px;
   }
 }
+
+@media (max-width: 500px) {
+  .home-app > .topbar {
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  .home-app .brand {
+    flex: none;
+    gap: 4px;
+    font-size: clamp(15px, 3.5vw, 17px);
+  }
+  .home-app .brand > span:last-child {
+    white-space: nowrap;
+  }
+  .home-app .brand-icon {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    font-size: 15px;
+  }
+  .home-app .home-nav-links {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+    gap: 1px;
+    margin: 0;
+  }
+  .home-app .home-nav-links a,
+  .home-app .home-nav-links button {
+    flex: none;
+    padding: 4px 4px;
+    white-space: nowrap;
+    font-size: clamp(12px, 2.8vw, 14px);
+  }
+  .home-app .top-actions {
+    flex: none;
+    gap: 3px;
+  }
+  .home-app .mode-toggle,
+  .home-app .music-toggle {
+    width: clamp(25px, 5.5vw, 28px);
+    min-width: clamp(25px, 5.5vw, 28px);
+    height: clamp(25px, 5.5vw, 28px);
+    min-height: clamp(25px, 5.5vw, 28px);
+    padding: 0;
+    justify-content: center;
+    border-radius: 10px 7px 11px 8px;
+  }
+  .home-app .mode-toggle .toggle-dot {
+    width: 7px;
+    height: 7px;
+  }
+  .home-app .music-toggle .music-note {
+    font-size: 13px;
+  }
+}
