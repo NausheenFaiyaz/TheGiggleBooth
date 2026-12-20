@@ -4009,3 +4009,49 @@ body {
 .home-socials{display:flex;align-items:center;justify-content:center;gap:11px}.social-chip{min-width:60px;height:57px;padding:4px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px solid #46564b;border-radius:16px 11px 17px 12px;background:#fff9e9;box-shadow:2px 3px 0 #64795f;color:#405143;transform:rotate(-1deg)}.social-chip:nth-child(2){transform:rotate(1.5deg);background:#fff0b5}.social-chip:nth-child(3){transform:rotate(-1.5deg);background:#f6d7e4}.social-chip svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.social-x{font:700 22px Arial,sans-serif;line-height:21px}.social-in{font:800 19px Arial,sans-serif;line-height:21px}.social-chip small{font:700 9px "DM Sans",sans-serif}.footer-credit{font:600 12px "Caveat",cursive;white-space:nowrap}.footer-credit b{color:#d85e89;font-size:16px}.footer-credit i{color:#d85e89;font-size:16px;font-style:normal}
 @media(max-width:760px){.home-footer{min-height:0;padding:24px 20px;flex-wrap:wrap;justify-content:center;gap:17px}.home-footer-note{width:100%;justify-content:center}.home-socials{order:2}.footer-credit{order:3;width:100%;text-align:center;white-space:normal}}
 @media(max-width:380px){.home-socials{gap:7px}.social-chip{min-width:56px;padding-inline:8px}.home-footer-note b{font-size:20px}}
+
+/* Clear, bold type for the landing navigation and supporting copy */
+.home-app .brand {
+  font-family: "Caveat", cursive;
+  font-size: clamp(24px, 2.3vw, 29px);
+  font-weight: 700;
+  letter-spacing: -0.35px;
+}
+.home-app .brand em {
+  font-family: inherit;
+  font-weight: 700;
+}
+.home-app .home-nav-links a,
+.home-app .home-nav-links button {
+  font-family: "Caveat", cursive;
+  font-size: clamp(18px, 1.6vw, 21px);
+  font-weight: 700;
+}
+.home-app .hero-copy > p {
+  font-weight: 600;
+}
+.home-app .home-step small {
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .home-app .brand {
+    font-size: 23px;
+  }
+  .home-app .home-nav-links a,
+  .home-app .home-nav-links button {
+    font-size: 17px;
+  }
+}
+@media (max-width: 500px) {
+  .home-app .brand {
+    font-size: 20px;
+  }
+  .home-app .home-nav-links a,
+  .home-app .home-nav-links button {
+    font-size: 15px;
+  }
+  .home-app .hero-copy > p,
+  .home-app .home-step small {
+    font-size: 13px;
+  }
+}
