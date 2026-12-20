@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/booth", "destination": "/index.html" },
+    { "source": "/booth/", "destination": "/index.html" },
+    { "source": "/frame", "destination": "/index.html" },
+    { "source": "/frame/", "destination": "/index.html" }
+  ]
+}
