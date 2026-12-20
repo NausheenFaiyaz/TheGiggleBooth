@@ -4010,6 +4010,37 @@ body {
 @media(max-width:760px){.home-footer{min-height:0;padding:24px 20px;flex-wrap:wrap;justify-content:center;gap:17px}.home-footer-note{width:100%;justify-content:center}.home-socials{order:2}.footer-credit{order:3;width:100%;text-align:center;white-space:normal}}
 @media(max-width:380px){.home-socials{gap:7px}.social-chip{min-width:56px;padding-inline:8px}.home-footer-note b{font-size:20px}}
 
+.top-actions {
+  gap: 10px;
+}
+.music-toggle {
+  gap: 6px;
+  font-weight: 700;
+}
+.music-note {
+  color: #d85e89;
+  font-size: 16px;
+  line-height: 1;
+}
+.music-toggle.is-playing {
+  background: #f6d7e4;
+}
+@media (max-width: 500px) {
+  .top-actions {
+    gap: 7px;
+  }
+  .music-toggle {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+  .music-toggle .music-label {
+    display: none;
+  }
+}
+
 /* Clear, bold type for the landing navigation and supporting copy */
 .home-app .brand {
   font-family: "Caveat", cursive;

@@ -49,10 +49,12 @@ function App() {
   const [arrivingPhoto, setArrivingPhoto] = useState("");
   const [busy, setBusy] = useState(false);
   const [downloadError, setDownloadError] = useState("");
+  const [musicPlaying, setMusicPlaying] = useState(false);
   const [snow, setSnow] = useState(
     () => localStorage.getItem("holiday-mode-v2") !== "off",
   );
   const videoRef = useRef<HTMLVideoElement>(null);
+  const backgroundAudioRef = useRef<HTMLAudioElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const slotTarget = useRef<number | null>(null);
@@ -371,6 +373,22 @@ function App() {
       localStorage.setItem("holiday-mode-v2", value ? "off" : "on");
       return !value;
     });
+  const toggleMusic = async () => {
+    const audio = backgroundAudioRef.current;
+    if (!audio) return;
+    audio.volume = 0.001;
+    if (musicPlaying) {
+      audio.pause();
+      setMusicPlaying(false);
+      return;
+    }
+    try {
+      await audio.play();
+      setMusicPlaying(true);
+    } catch {
+      setMusicPlaying(false);
+    }
+  };
   const selectedTemplateIndex = Math.max(0, templates.findIndex((item) => item.id === template.id));
   const visibleFrameCards = [-1, 0, 1].map((offset) => ({
     offset,
@@ -406,6 +424,7 @@ function App() {
           ))}
         </div>
       )}
+      <audio ref={backgroundAudioRef} src="/media/backgroundsound.mp3" loop preload="none" />
       <header className="topbar">
         <a
           className="brand"
@@ -438,6 +457,17 @@ function App() {
           >
             <span className={snow ? "toggle-dot active" : "toggle-dot"} />{" "}
             Snowfall
+          </button>
+          <button
+            className={`mode-toggle music-toggle${musicPlaying ? " is-playing" : ""}`}
+            type="button"
+            onClick={() => void toggleMusic()}
+            aria-label={musicPlaying ? "Pause background music" : "Play background music"}
+            aria-pressed={musicPlaying}
+            title={musicPlaying ? "Pause background music" : "Play background music"}
+          >
+            <span className="music-note" aria-hidden="true">♫</span>
+            <span className="music-label">Music</span>
           </button>
         </div>
       </header>
