@@ -4094,8 +4094,8 @@ body {
   }
   .home-app .brand {
     flex: none;
-    gap: 4px;
-    font-size: clamp(15px, 3.5vw, 17px);
+    gap: 5px;
+    font-size: clamp(16px, 4vw, 19px);
   }
   .home-app .brand > span:last-child {
     white-space: nowrap;
@@ -4116,9 +4116,9 @@ body {
   .home-app .home-nav-links a,
   .home-app .home-nav-links button {
     flex: none;
-    padding: 4px 4px;
+    padding: 4px 5px;
     white-space: nowrap;
-    font-size: clamp(12px, 2.8vw, 14px);
+    font-size: clamp(13px, 3.3vw, 15px);
   }
   .home-app .top-actions {
     flex: none;
@@ -4126,10 +4126,10 @@ body {
   }
   .home-app .mode-toggle,
   .home-app .music-toggle {
-    width: clamp(25px, 5.5vw, 28px);
-    min-width: clamp(25px, 5.5vw, 28px);
-    height: clamp(25px, 5.5vw, 28px);
-    min-height: clamp(25px, 5.5vw, 28px);
+    width: clamp(28px, 6vw, 31px);
+    min-width: clamp(28px, 6vw, 31px);
+    height: clamp(28px, 6vw, 31px);
+    min-height: clamp(28px, 6vw, 31px);
     padding: 0;
     justify-content: center;
     border-radius: 10px 7px 11px 8px;
