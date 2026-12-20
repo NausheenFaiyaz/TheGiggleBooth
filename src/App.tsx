@@ -12,6 +12,14 @@ const currentRoute = (): Route => {
   const path = window.location.pathname.replace(/\/$/, "") || "/";
   return path === "/booth" || path === "/frame" ? path : "/";
 };
+const playUiSound = (src: string) => {
+  const sound = new Audio(src);
+  sound.volume = 0.7;
+  void sound.play().catch(() => {
+    // Audio can be blocked by browser settings; photo capture should still work.
+  });
+};
+
 function App() {
   const [route, setRoute] = useState<Route>(currentRoute);
   const routeRef = useRef<Route>(currentRoute());
@@ -20,6 +28,7 @@ function App() {
   const [shotCount, setShotCount] = useState(3);
   const [mirrorCamera, setMirrorCamera] = useState(true);
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const [replacementIndex, setReplacementIndex] = useState<number | null>(null);
   const [template, setTemplate] = useState<FrameTemplate>(templates[0]);
   const [printFrameIndex, setPrintFrameIndex] = useState(0);
   const [cameraError, setCameraError] = useState("");
@@ -37,7 +46,6 @@ function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const slotInputRef = useRef<HTMLInputElement>(null);
   const slotTarget = useRef<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -120,13 +128,14 @@ function App() {
 
   const addFiles = (files: FileList | null, replaceAt?: number) => {
     if (!files) return;
+    const target = replaceAt ?? slotTarget.current ?? undefined;
     const valid = Array.from(files).filter((file) =>
       /image\/(jpeg|png|webp)/.test(file.type),
     );
     if (valid.length !== files.length)
       setCameraError("Please choose JPG, PNG or WebP images.");
     const incoming = valid
-      .slice(0, replaceAt !== undefined ? 1 : Math.max(0, Math.min(4 - photos.length, shotCount - photos.length)))
+      .slice(0, target !== undefined ? 1 : Math.max(0, Math.min(4 - photos.length, shotCount - photos.length)))
       .map((file) => ({
         id: crypto.randomUUID(),
         src: URL.createObjectURL(file),
@@ -134,16 +143,23 @@ function App() {
         cropY: 50,
       }));
     setPhotos((current) => {
-      if (replaceAt !== undefined) {
+      if (target !== undefined) {
         const copy = [...current];
         if (incoming[0]) {
-          copy[Math.min(replaceAt, copy.length)] = incoming[0];
+          copy[target] = incoming[0];
         }
         return copy;
       }
       return [...current, ...incoming].slice(0, 4);
     });
-    if (incoming.length) setArrivingPhoto(incoming[incoming.length - 1].id);
+    if (incoming.length) {
+      setArrivingPhoto(incoming[0].id);
+      incoming.forEach(() => playUiSound("/media/shutter.wav"));
+      if (target !== undefined) {
+        slotTarget.current = null;
+        setReplacementIndex(null);
+      }
+    }
   };
 
   const startCamera = async () => {
@@ -174,7 +190,8 @@ function App() {
 
   const capture = () => {
     const video = videoRef.current;
-    if (!video || !video.videoWidth || photos.length >= 4) return false;
+    const replaceAt = slotTarget.current;
+    if (!video || !video.videoWidth || (replaceAt === null && photos.length >= 4)) return false;
     const canvas = document.createElement("canvas");
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
@@ -191,29 +208,40 @@ function App() {
       cropX: 50,
       cropY: 50,
     };
-    setPhotos((current) =>
-      [
-        ...current,
-        photo,
-      ].slice(0, 4),
-    );
+    setPhotos((current) => {
+      if (replaceAt !== null && replaceAt < current.length) {
+        const copy = [...current];
+        copy[replaceAt] = photo;
+        return copy;
+      }
+      return [...current, photo].slice(0, 4);
+    });
+    if (replaceAt !== null) {
+      slotTarget.current = null;
+      setReplacementIndex(null);
+    }
     setArrivingPhoto(photo.id);
+    playUiSound("/media/shutter.wav");
     setFlash(true);
     window.setTimeout(() => setFlash(false), 250);
     return true;
   };
 
   const startCountdown = (shots = shotCount) => {
-    if (busy || !streaming || photos.length >= shotCount) return;
+    const replacing = slotTarget.current !== null;
+    if (busy || !streaming || (!replacing && photos.length >= shotCount)) return;
     setBusy(true);
     let captured = 0;
-    const total = Math.min(shots, shotCount - photos.length, 4 - photos.length);
+    const total = replacing ? 1 : Math.min(shots, shotCount - photos.length, 4 - photos.length);
     const tick = () => {
       let n = 3;
       setCountdown(3);
+      playUiSound("/media/Camera%20Countdown.mp3");
       const timer = window.setInterval(() => {
         n -= 1;
-        if (n > 0) setCountdown(n);
+        if (n > 0) {
+          setCountdown(n);
+        }
         else {
           window.clearInterval(timer);
           if (capture()) captured += 1;
@@ -238,7 +266,9 @@ function App() {
       return;
     }
     slotTarget.current = index;
-    slotInputRef.current?.click();
+    setReplacementIndex(index);
+    setMode("camera");
+    navigate("/booth");
   };
   const changePhotoPosition = (index: number, position: PhotoPosition) => {
     setPhotos((current) => current.map((photo, i) =>
@@ -517,7 +547,7 @@ function App() {
                 }}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H14M4 8v10.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V10"/><path d="M8 16l3.2-3.3a1 1 0 0 1 1.4 0L16 16m-1-10 2.5-2.5L20 6m-2.5-2.5V11M8 9h.01"/></svg>
                 </button>
-                <button className="booth-shutter" aria-label="Capture photo session" disabled={!streaming || busy || photos.length >= shotCount} onClick={() => startCountdown()}>
+                <button className="booth-shutter" aria-label={replacementIndex === null ? "Capture photo session" : `Retake photo ${replacementIndex + 1}`} disabled={!streaming || busy || (replacementIndex === null && photos.length >= shotCount)} onClick={() => startCountdown()}>
                   <span className="shutter-inner" />
                 </button>
                 <button className={`booth-icon-button flip-button ${mode === "upload" ? "active" : ""}`} aria-label={mode === "upload" ? "Return to camera" : "Mirror camera"} onClick={() => {
@@ -529,7 +559,7 @@ function App() {
                   <svg viewBox="0 0 24 24" aria-hidden="true">{mode === "upload" ? <><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 5-5 3 3 2-2 4 4"/></> : <><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/></>}</svg>
                 </button>
                 <input ref={inputRef} hidden type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => {
-                  addFiles(event.target.files);
+                  addFiles(event.target.files, slotTarget.current ?? undefined);
                   event.target.value = "";
                 }} />
               </div>
@@ -594,7 +624,6 @@ function App() {
               <div className="preview-actions">
                   <button className="btn-primary download-btn" title={downloadError || "Download this photo strip as a PNG"} disabled={photos.length < template.slots.length} onClick={download}>↓ Download photo strip</button>
               </div>
-              <input ref={slotInputRef} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { addFiles(event.target.files, slotTarget.current ?? undefined); event.target.value = ""; }} />
             </section>
           </div>
         </section>      )}
