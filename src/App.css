@@ -4311,3 +4311,22 @@ body {
     font-size: 13px;
   }
 }
+.home-app .booth-enter-arrow {
+  position: absolute;
+  z-index: 6;
+  left: 20%;
+  bottom: -12%;
+  width: clamp(100px, 8vw, 150px);
+  height: auto;
+  object-fit: contain;
+  transform: rotate(-50deg);
+  filter: drop-shadow(2px 3px 0 #64795f);
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .home-app .booth-enter-arrow {
+    left: 20%;
+    bottom: -15%;
+    width: clamp(100px, 13vw, 72px);
+  }
+}

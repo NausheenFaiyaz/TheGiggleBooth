@@ -491,10 +491,10 @@ function App() {
               <div className="booth-scribble booth-scribble-one">✦</div>
               <div className="booth-scribble booth-scribble-two">♡</div>
               <button className="booth-art-button" onClick={enterBooth} aria-label="Enter the photo booth">
-                <span className="booth-art-note">Enter Photo Booth</span>
                 <img src="/assets/booth/Photo%20Booth%20Pink.png" alt="A hand-drawn pink photo booth with open curtains" />
                 <span className="booth-art-sticker">✿ SNAP! ✿</span>
               </button>
+              <img className="booth-enter-arrow" src="/assets/booth/arrow.webp" alt="" aria-hidden="true" />
               <img className="home-float home-float-star" src="/assets/elements/cute-colorful-stars-element-png.webp" alt="" />
               <img className="home-float home-float-bubble" src="/assets/elements/BubbleStickerpink.png" alt="" />
               <img className="home-float home-float-sparkle" src="/assets/elements/Starwithdropshadow.png" alt="" />
