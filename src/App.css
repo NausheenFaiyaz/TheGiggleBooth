@@ -4161,9 +4161,20 @@ body {
   font-weight: 700;
 }
 .music-note {
+  position: relative;
   color: #d85e89;
   font-size: 16px;
   line-height: 1;
+}
+.music-stop-mark {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid #d85e89;
+  border-radius: 1px;
+  background: #fff8ec;
 }
 .music-toggle.is-playing {
   background: #f6d7e4;

@@ -411,6 +411,13 @@ function App() {
     setMusicPlaying(false);
     setMusicButtonStep(null);
   };
+  const musicButtonIcon = musicButtonStep === null
+    ? "▶"
+    : musicButtonStep === 0
+      ? "✿"
+      : musicButtonStep === 1
+        ? "❄"
+        : "♫";
   const selectedTemplateIndex = Math.max(0, templates.findIndex((item) => item.id === template.id));
   const visibleFrameCards = [-1, 0, 1].map((offset) => ({
     offset,
@@ -491,7 +498,10 @@ function App() {
             aria-pressed={musicPlaying}
             title={musicButtonStep === null ? "Start holiday music" : musicButtonStep === musicTracks.length - 1 ? "Stop holiday music" : `Next: ${musicTracks[musicButtonStep + 1].name}`}
           >
-            <span className="music-note" aria-hidden="true">♫</span>
+            <span className="music-note" aria-hidden="true">
+              {musicButtonIcon}
+              {musicButtonStep === musicTracks.length - 1 && <i className="music-stop-mark" />}
+            </span>
             <span className="music-label">Music</span>
           </button>
         </div>
