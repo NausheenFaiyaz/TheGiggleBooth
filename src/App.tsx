@@ -14,6 +14,11 @@ const photoFilters = {
   Soft: "brightness(1.08) contrast(0.88) saturate(0.9)",
 } as const;
 type PhotoFilter = keyof typeof photoFilters;
+const musicTracks = [
+  { name: "All I Want for Christmas Is You", src: "/media/All%20i%20want%20for%20christmas%20is%20you%201.mp3" },
+  { name: "Last Christmas", src: "/media/Last%20Christmas%202.mp3" },
+  { name: "Jingle Bell Rock", src: "/media/Jingle%20Bell%20Rock%203.mp3" },
+] as const;
 const templates = frameTemplates;
 type Route = "/" | "/booth" | "/frame";
 const currentRoute = (): Route => {
@@ -50,11 +55,13 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [downloadError, setDownloadError] = useState("");
   const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicButtonStep, setMusicButtonStep] = useState<number | null>(null);
   const [snow, setSnow] = useState(
     () => localStorage.getItem("holiday-mode-v2") !== "off",
   );
   const videoRef = useRef<HTMLVideoElement>(null);
   const backgroundAudioRef = useRef<HTMLAudioElement>(null);
+  const currentMusicTrackRef = useRef(0);
   const streamRef = useRef<MediaStream | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const slotTarget = useRef<number | null>(null);
@@ -373,21 +380,36 @@ function App() {
       localStorage.setItem("holiday-mode-v2", value ? "off" : "on");
       return !value;
     });
-  const toggleMusic = async () => {
+  const playMusicTrack = (index: number) => {
     const audio = backgroundAudioRef.current;
     if (!audio) return;
-    audio.volume = 0.05;
-    if (musicPlaying) {
-      audio.pause();
+    currentMusicTrackRef.current = index;
+    audio.src = musicTracks[index].src;
+    audio.volume = 0.15;
+    void audio.play().then(() => setMusicPlaying(true)).catch(() => {
       setMusicPlaying(false);
+      setMusicButtonStep(null);
+    });
+  };
+  const toggleMusic = () => {
+    if (musicButtonStep === null) {
+      setMusicButtonStep(0);
+      playMusicTrack(0);
       return;
     }
-    try {
-      await audio.play();
-      setMusicPlaying(true);
-    } catch {
-      setMusicPlaying(false);
+    if (musicButtonStep < musicTracks.length - 1) {
+      const next = musicButtonStep + 1;
+      setMusicButtonStep(next);
+      playMusicTrack(next);
+      return;
     }
+    const audio = backgroundAudioRef.current;
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+    setMusicPlaying(false);
+    setMusicButtonStep(null);
   };
   const selectedTemplateIndex = Math.max(0, templates.findIndex((item) => item.id === template.id));
   const visibleFrameCards = [-1, 0, 1].map((offset) => ({
@@ -424,7 +446,11 @@ function App() {
           ))}
         </div>
       )}
-      <audio ref={backgroundAudioRef} src="/media/backgroundsound.mp3" loop preload="none" />
+      <audio
+        ref={backgroundAudioRef}
+        preload="none"
+        onEnded={() => playMusicTrack((currentMusicTrackRef.current + 1) % musicTracks.length)}
+      />
       <header className="topbar">
         <a
           className="brand"
@@ -460,10 +486,10 @@ function App() {
           <button
             className={`mode-toggle music-toggle${musicPlaying ? " is-playing" : ""}`}
             type="button"
-            onClick={() => void toggleMusic()}
-            aria-label={musicPlaying ? "Pause background music" : "Play background music"}
+            onClick={toggleMusic}
+            aria-label={musicButtonStep === null ? "Play background music" : musicButtonStep === musicTracks.length - 1 ? "Stop background music" : `Play ${musicTracks[musicButtonStep + 1].name} next`}
             aria-pressed={musicPlaying}
-            title={musicPlaying ? "Pause background music" : "Play background music"}
+            title={musicButtonStep === null ? "Start holiday music" : musicButtonStep === musicTracks.length - 1 ? "Stop holiday music" : `Next: ${musicTracks[musicButtonStep + 1].name}`}
           >
             <span className="music-note" aria-hidden="true">♫</span>
             <span className="music-label">Music</span>
