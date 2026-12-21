@@ -447,7 +447,6 @@ function App() {
               block: "start",
             });
           }}>How it works</a>
-          <button type="button" onClick={() => navigate("/frame")}>Frames</button>
         </nav>
         <div className="top-actions">
           <button
