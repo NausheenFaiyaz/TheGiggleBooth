@@ -376,7 +376,7 @@ function App() {
   const toggleMusic = async () => {
     const audio = backgroundAudioRef.current;
     if (!audio) return;
-    audio.volume = 0.01;
+    audio.volume = 0.05;
     if (musicPlaying) {
       audio.pause();
       setMusicPlaying(false);
