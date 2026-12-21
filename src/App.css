@@ -4276,7 +4276,7 @@ body {
   }
   .home-app .top-actions {
     flex: none;
-    gap: 3px;
+    gap: 8px;
   }
   .home-app .mode-toggle,
   .home-app .music-toggle {
