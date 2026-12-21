@@ -488,8 +488,8 @@ function App() {
               </p>
             </div>
             <div className="hero-art">
-              <div className="booth-scribble booth-scribble-one">✦</div>
-              <div className="booth-scribble booth-scribble-two">♡</div>
+              {/* <div className="booth-scribble booth-scribble-one">✦</div>
+              <div className="booth-scribble booth-scribble-two">♡</div> */}
               <button className="booth-art-button" onClick={enterBooth} aria-label="Enter the photo booth">
                 <img src="/assets/booth/Photo%20Booth%20Pink.png" alt="A hand-drawn pink photo booth with open curtains" />
                 <span className="booth-art-sticker">✿ SNAP! ✿</span>
